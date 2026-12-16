@@ -99,7 +99,7 @@ dash.calc('leads', {
     for (const r of nlManual) nl[r.month] = Number(r.count) || 0;
     for (const m of months) cell[m + '|nl'] = m < '2026-06' ? null : (nl[m] || 0);
     // 1차 개편 테스트 기간 제외
-    const EXCLUDE = { '1-1': ['2026-07'], '4': ['2026-06', '2026-07', '2026-08'] };
+    const EXCLUDE = { '1-1': ['2026-07'] };
     for (const [item, ms] of Object.entries(EXCLUDE)) for (const m of ms) if (m + '|' + item in cell) cell[m + '|' + item] = null;
     const out = [];
     for (const item of ['1-1', '1-2', '2-1', '2-2', '3', '4', 'nl']) for (const m of months) out.push({ month: m, item, count: cell[m + '|' + item] });
@@ -243,6 +243,13 @@ document.querySelectorAll('[data-cmp]').forEach((b) => b.addEventListener('click
 }));
 document.querySelectorAll('[data-vm]').forEach((b) => b.addEventListener('click', () => dash.setParams({ vm: b.getAttribute('data-vm') })));
 document.querySelectorAll('#news-type').forEach((sel) => sel.addEventListener('change', () => dash.setParams({ ntype: sel.value })));
+// 후원소식 표: 한 페이지에 보이는 기사 수
+document.querySelectorAll('#news-size').forEach((sel) => sel.addEventListener('change', () => {
+  LX.newsSize = Number(sel.value) || 10;
+  LX.newsPage = 0;
+  dash.draw('news-body');
+  dash.draw('news-pager');
+}));
 
 dash.onData(() => {
   const p = dash.params();
@@ -342,7 +349,17 @@ dash.draw('conv-note', (el) => {
 const LX_NAME = { '1-1': '문의하기 클릭', '1-2': '문의 제출 완료', '2-1': '사업제안서 보기 클릭', '2-2': '사업제안서 다운로드 완료', '3': '파트너십 소개서 보기 클릭', '4': 'CSR 뉴스레터 구독하기 클릭', nl: 'CSR 뉴스레터 신청 완료' };
 const LX_COLOR = { '1-2': 'var(--lx-c1)', '2-2': 'var(--lx-c2)', '3': 'var(--lx-green)', nl: 'var(--lx-c3)' };
 const LX_B_OPACITY = 0.35;
-const LX_EXCLUDED = { '1-1': ['2026-07'], '4': ['2026-06', '2026-07', '2026-08'] };
+const LX_EXCLUDED = { '1-1': ['2026-07'] };
+// 기능이 생긴 달부터만 그림: 사업제안서 2026.11, CSR 뉴스레터 2026.6
+const LX_FROM = { '2-1': '2026-11', '2-2': '2026-11', '4': '2026-06', nl: '2026-06' };
+function lxFrom(item) {
+  const { sel } = LX.range();
+  const c = LX.cmp();
+  const f = LX_FROM[item];
+  if (!f) return { sel, c };
+  const keep = sel.map((m, i) => i).filter((i) => sel[i] >= f);
+  return { sel: keep.map((i) => sel[i]), c: { ...c, b: keep.map((i) => (c.b[i] == null ? null : c.b[i])) } };
+}
 function lxEvents(sel) {
   const t = dash.data('timeline');
   return t.status === 'ok' ? t.data.filter((r) => sel.includes(r.month)) : [];
@@ -418,8 +435,8 @@ function lxHead(i, sel, c) {
 
 // 막대 여러 개를 달마다 나란히
 function lxBars(el, series, opts) {
-  const { sel } = LX.range();
-  const c = LX.cmp();
+  const sel = opts.sel || LX.range().sel;
+  const c = opts.c || LX.cmp();
   const H = opts.H || 276, mg = { t: 26, r: 8, b: 46, l: 44 };
   const { W, svg } = lxFrame(el, H, opts.label);
   const x = d3.scaleBand().domain(sel).range([mg.l, W - mg.r]).padding(series.length > 1 ? 0.2 : 0.3);
@@ -537,14 +554,13 @@ dash.draw('visitors-chart', (el) => {
   const val = (p, m) => { if (!m) return null; const r = v.data.find((d) => d.month === m && d.page === p); return r ? +r[vm] : 0; };
   const pages = LX.PAGES.filter((p) => !LX.hidden.has(p));
   const series = pages.map((p) => ({ page: p, color: dash.colors[LX.PAGES.indexOf(p)], a: sel.map((m) => val(p, m)), b: sel.map((m, i) => (c.on ? val(p, c.b[i]) : null)) }));
-  const H = 300, mg = { t: 44, r: 16, b: 46, l: 52 };
+  const H = 290, mg = { t: 26, r: 16, b: 46, l: 52 };
   const { W, svg } = lxFrame(el, H, '최초 유입 페이지별 월별 ' + (vm === 'sessions' ? '방문 횟수' : '방문자 수'));
   const x = d3.scalePoint().domain(sel).range([mg.l, W - mg.r]).padding(0.3);
   const max = d3.max(series, (s) => d3.max([...s.a, ...s.b], (d) => d || 0)) || 1;
   const y = d3.scaleLinear().domain([0, max]).nice().range([H - mg.b, mg.t]);
   lxGridY(svg, y, W, mg, false);
   lxAxisX(svg, sel, (m) => x(m), W, H, mg);
-  lxMarkers(svg, sel, (m) => x(m), mg);
   for (const s of series) {
     for (const [key, dash_, op] of [['a', null, 1], ['b', '6 4', 0.6]]) {
       if (key === 'b' && !c.on) continue;
@@ -587,8 +603,8 @@ dash.draw('visitors-legend', (el) => {
 });
 
 // 완료 건은 막대(왼쪽 축), 클릭 수는 회색 추세선(오른쪽 축)
-function lxBarLine(el, base, item) {
-  const { sel } = LX.range();
+function lxBarLine(el, base, item, selIn) {
+  const sel = selIn || LX.range().sel;
   const col = LX_COLOR[item] || 'var(--lx-c1)';
   const H = 296, mg = { t: 26, r: 52, b: 46, l: 44 };
   const { W, svg } = lxFrame(el, H, '월별 ' + LX_NAME[item] + '(막대)와 ' + LX_NAME[base] + '(선)');
@@ -628,14 +644,13 @@ dash.draw('pair', (el) => {
   const item = el.getAttribute('data-m'), base = el.getAttribute('data-pair');
   const L = dash.data('leads');
   if (L.status !== 'ok' || !L.data) { el.textContent = L.status === 'error' ? '불러오지 못했습니다.' : ''; return; }
-  const { sel } = LX.range();
-  const c = LX.cmp();
+  const { sel, c } = lxFrom(item);
   const col = LX_COLOR[item] || 'var(--lx-c1)';
-  if (!c.on) { lxBarLine(el, base, item); return; }
+  if (!c.on) { lxBarLine(el, base, item, sel); return; }
   lxBars(el, [
     { name: 'A ' + LX_NAME[item], color: col, get: (i) => lxLead(item, sel[i]) },
     { name: 'B ' + LX_NAME[item], color: col, opacity: LX_B_OPACITY, get: (i) => lxLead(item, c.b[i]) },
-  ], { H: 280, label: '월별 ' + LX_NAME[item] + ' 선택 기간과 비교 기간' });
+  ], { sel, c, H: 280, label: '월별 ' + LX_NAME[item] + ' 선택 기간과 비교 기간' });
 });
 
 // ── 항목별 월 막대 ──
@@ -643,12 +658,11 @@ dash.draw('mini', (el) => {
   const item = el.getAttribute('data-m');
   const L = dash.data('leads');
   if (L.status !== 'ok' || !L.data) { el.textContent = L.status === 'error' ? '불러오지 못했습니다.' : ''; return; }
-  const { sel } = LX.range();
-  const c = LX.cmp();
+  const { sel, c } = lxFrom(item);
   const col = LX_COLOR[item] || 'var(--lx-gray)';
   const series = [{ item, name: (c.on ? 'A ' : '') + LX_NAME[item], color: col, get: (i) => lxLead(item, sel[i]) }];
   if (c.on) series.push({ name: 'B ' + LX_NAME[item], color: col, opacity: LX_B_OPACITY, get: (i) => lxLead(item, c.b[i]) });
-  lxBars(el, series, { item, label: LX_NAME[item] + ' 월별 건수' });
+  lxBars(el, series, { sel, c, item, label: LX_NAME[item] + ' 월별 건수' });
 });
 
 // 후원소식 순위 표 (10개씩)
@@ -668,7 +682,8 @@ dash.draw('news-count', (el) => {
 });
 dash.draw('news-body', (el) => {
   const { rows } = lxNews();
-  const page = rows.slice(LX.newsPage * 10, LX.newsPage * 10 + 10);
+  const size = LX.newsSize || 10;
+  const page = rows.slice(LX.newsPage * size, LX.newsPage * size + size);
   el.replaceChildren(...page.map((r) => {
     const tr = document.createElement('tr');
     const td = (txt, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.textContent = txt; return c; };
@@ -688,7 +703,7 @@ dash.draw('news-body', (el) => {
 });
 dash.draw('news-pager', (el) => {
   const { rows } = lxNews();
-  const pages = Math.ceil(rows.length / 10);
+  const pages = Math.ceil(rows.length / (LX.newsSize || 10));
   el.replaceChildren();
   if (pages <= 1) return;
   const go = (p) => { LX.newsPage = p; dash.draw('news-body'); dash.draw('news-pager'); };
