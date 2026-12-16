@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기업후원 홈페이지 방문자 및 리드 제출 대시보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--color-fg:#1f2328;--color-fg-muted:#5f6670;--color-bg:#ffffff;--color-panel:#f7f7f5;--color-border-line:#e3e3df;--color-ok:#15803d;--color-warn:#b45309;--color-bad:#dc2626;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:20px;--cds-gap-xl:32px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:20px;--cds-pad-xl:28px;--cds-radius:12px;--cds-font-weight-medium:600;
+--cds-chart-grid:#ececec;--cds-chart-axis:#c9c9c9;--cds-chart-reference:#999;--cds-text-secondary:#6b7280;--cds-surface-popover:#fff;--cds-border:#ddd;--cds-shadow-popover:0 6px 20px rgba(0,0,0,.12)}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--color-bg);color:var(--color-fg)}
+.page{max-width:1180px;margin:0 auto;padding:28px 16px 60px}
+.dash-select{font:inherit;font-size:15px;padding:6px 10px;border:1px solid var(--color-border-line);border-radius:8px;background:#fff;color:var(--color-fg)}
+#lx-status{margin:12px 0 0;padding:10px 14px;border-radius:8px;background:#eef4ff;color:#1e40af;font-size:15px}
+#lx-status.bad{background:#fef2f2;color:#b91c1c}
+.lx{--cds-font-size-caption:15px;--cds-font-size-body:17px;--cds-font-size-heading:23px;--cds-font-size-title:34px;font-size:17px;line-height:1.65;--lx-gap:var(--cds-gap-lg);--lx-font:'Noto Sans KR','Nanum Gothic','NanumGothic','Apple SD Gothic Neo','Malgun Gothic',sans-serif;--lx-accent:var(--color-fg);font-family:var(--lx-font);letter-spacing:-0.01em;color:var(--color-fg)}
+.lx h1{font-family:var(--lx-font);font-weight:700;font-size:var(--cds-font-size-title);margin:0 0 var(--cds-gap-xs)}
+.lx h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.lx h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0}
+.lx p{margin:0}
+.lx-muted{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.lx-lede{font-size:var(--cds-font-size-body);margin-top:var(--cds-gap-xs)!important;line-height:1.8}
+.lx-lede b{font-variant-numeric:tabular-nums}
+.lx-sec{margin-top:calc(var(--cds-gap-xl)*2)}
+.lx-sec-head{margin-bottom:var(--cds-gap-md)}
+.lx-bar{position:sticky;top:0;z-index:5;background:var(--color-bg);padding:var(--cds-pad-sm) 0;margin-top:var(--cds-gap-md);border-bottom:1px solid var(--color-border-line);display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center}
+.lx-btn{font:inherit;font-size:var(--cds-font-size-caption);background:var(--color-panel);color:var(--color-fg);border:1px solid var(--color-border-line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.lx-btn[aria-pressed="true"]{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.lx-grid{display:grid;gap:var(--cds-gap-md);grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.lx-grid.wide{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.lx-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg) var(--cds-pad-xl);position:relative;min-width:0}
+.lx-k-chg{font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums;margin-top:2px;display:block}
+.lx-up{color:var(--color-ok)}.lx-down{color:var(--color-bad)}.lx-flat{color:var(--color-fg-muted)}
+.lx-chart{position:relative;min-height:280px;margin-top:var(--cds-gap-sm)}
+.lx-chart svg{display:block;width:100%;overflow:visible}
+.lx-chart text{fill:var(--cds-text-secondary);font-size:15px;font-family:var(--lx-font)}
+.lx-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:8px;padding:10px 12px;font-size:16px;line-height:1.5;white-space:nowrap;z-index:3}
+.lx-tip .t{color:var(--cds-text-secondary);margin-bottom:2px}
+.lx-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--cds-gap-sm)}
+.lx-legend button{font:inherit;font-size:16px;display:flex;align-items:center;gap:6px;background:none;border:1px solid var(--color-border-line);border-radius:999px;padding:3px 10px;cursor:pointer;color:var(--color-fg)}
+.lx-legend button[aria-pressed="false"]{opacity:.4}
+.lx-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.lx-row{display:flex;justify-content:space-between;align-items:baseline;gap:var(--cds-gap-sm);flex-wrap:wrap}
+.lx-desc{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:6px!important;line-height:1.7}
+.lx-tablewrap{overflow-x:auto;margin-top:var(--cds-gap-sm)}
+.lx-table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-caption)}
+.lx-table th{text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);border-bottom:1px solid var(--color-border-line);padding:6px 8px;white-space:nowrap}
+.lx-table td{border-bottom:1px solid var(--color-border-line);padding:8px;vertical-align:top}
+.lx-table td.n,.lx-table th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lx-table a{color:var(--color-fg)}
+.lx-badge{display:inline-block;font-size:12px;padding:1px 6px;border-radius:4px;border:1px solid var(--color-border-line);color:var(--color-fg-muted);margin-left:6px;white-space:nowrap}
+.lx-badge.end{color:var(--color-warn);border-color:var(--color-warn)}
+.lx-pager{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:var(--cds-gap-md)}
+.lx-pager button{font:inherit;font-size:14px;min-width:30px;padding:4px 8px;border:1px solid var(--color-border-line);border-radius:6px;background:var(--color-panel);color:var(--color-fg);cursor:pointer}
+.lx-pager button[aria-current="page"]{background:var(--color-fg);color:var(--color-bg)}
+.lx-pager button:disabled{opacity:.35;cursor:default}
+.lx-tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--color-border-line)}
+.lx-tl li{position:relative;padding:0 0 var(--cds-gap-md) var(--cds-gap-lg)}
+.lx-tl li::before{content:"";position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--color-bg);border:2px solid var(--color-fg-muted)}
+.lx-tl li.in::before{border-color:var(--color-fg);background:var(--color-fg)}
+.lx-tl .d{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.lx-tl .l{font-weight:var(--cds-font-weight-medium)}
+.lx-tl .x{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.lx details{margin-top:calc(var(--cds-gap-xl)*1.4);border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-md)}
+.lx details summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.lx details li{margin:6px 0;font-size:var(--cds-font-size-caption);line-height:1.8}
+.lx-eyebrow{font-size:var(--cds-font-size-caption);font-weight:700;letter-spacing:.08em;color:var(--color-fg-muted);margin-bottom:2px!important}
+.lx-lead{background:var(--color-panel);border:1px solid var(--color-border-line);border-top:4px solid var(--lx-accent);border-radius:var(--cds-radius);padding:var(--cds-pad-xl) var(--cds-pad-lg)}
+.lx-lead h2{font-size:calc(var(--cds-font-size-title)*0.85);font-weight:700}
+.lx-lead .lx-card{background:var(--color-bg)}
+.lx-stack{display:flex;flex-direction:column;gap:var(--cds-gap-lg);margin-top:var(--cds-gap-lg)}
+.lx-lhead{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--cds-gap-md);flex-wrap:wrap}
+.lx-lnum{text-align:right;display:flex;flex-direction:column;align-items:flex-end}
+.lx-big{font-size:var(--cds-font-size-title);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;margin:4px 0 0!important}
+.lx-lchart{position:relative;min-height:260px;margin-top:var(--cds-gap-md)}
+.lx-lchart svg{display:block;width:100%;overflow:visible}
+.lx-lchart text{fill:var(--cds-text-secondary);font-size:15px;font-family:var(--lx-font)}
+.lx-lchart text.v{fill:var(--color-fg);font-weight:700;font-size:16px}
+.lx-conv{display:flex;flex-direction:column;text-align:left}
+.lx-conv h3{min-height:3.6em;line-height:1.55}
+.lx-conv h3 .lx-muted{display:block;font-weight:400;margin-top:2px}
+.lx-conv .lx-big{font-size:calc(var(--cds-font-size-title)*1.15);margin-top:auto!important;padding-top:var(--cds-gap-sm)}
+.lx-conv .lx-desc{min-height:3em}
+.lx{--lx-c1:#f97316;--lx-c2:#3b82f6;--lx-c3:#facc15;--lx-mark:#dc2626;--lx-gray:#9ca3af;--lx-green:#3db5c3}
+.lx-hero{border-top:4px solid var(--lx-accent);padding:var(--cds-pad-xl)}
+.lx-hero h2.lx-hero-title{font-size:40px;font-weight:700;line-height:1.2;margin:0}
+.lx-hero-sub{font-size:var(--cds-font-size-heading);font-weight:500;margin-top:6px!important}
+.lx-hero-num{font-size:56px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.lx-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--cds-gap-md);margin-top:var(--cds-gap-lg);align-items:stretch}
+.lx-part{display:grid;grid-template-columns:14px 1fr;column-gap:10px;row-gap:6px;align-items:center;align-content:start;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md) var(--cds-pad-lg);text-align:left}
+.lx-part i{width:14px;height:14px;border-radius:3px}
+.lx-part span{color:var(--color-fg-muted);font-size:18px}
+.lx-part b{grid-column:2;font-size:26px;font-variant-numeric:tabular-nums;text-align:left}
+.lx-tag{display:inline-block;font-size:var(--cds-font-size-caption);font-weight:700;border:1px solid var(--lx-accent);border-radius:999px;padding:3px 12px;margin-bottom:var(--cds-gap-sm)!important}
+.lx-h1-sub{font-size:var(--cds-font-size-heading);color:var(--color-fg-muted);font-weight:500;margin-left:6px}
+.lx-key{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-top:6px!important}
+.lx-key i{width:12px;height:12px;border-radius:2px;display:inline-block;margin-left:8px}
+.lx-key i:first-child{margin-left:0}
+.lx-key i.lx-key-line{height:3px;width:16px;border-radius:2px;background:var(--lx-gray)}
+.lx-pick{display:inline-flex;align-items:center;gap:6px}
+.lx-pick-l{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.lx-pick-sep{color:var(--color-fg-muted);margin:0 2px}
+.lx-divider{width:1px;align-self:stretch;min-height:28px;background:var(--color-border-line);margin:0 var(--cds-gap-sm)}
+.lx-quick{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lx-sub-head{margin-top:var(--cds-gap-xl);padding-top:var(--cds-gap-lg);border-top:1px solid var(--color-border-line)}
+.lx-cmp{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:var(--cds-gap-sm);padding-top:var(--cds-gap-sm);border-top:1px dashed var(--color-border-line)}
+.lx-cmp-label{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.lx-note{font-size:var(--cds-font-size-caption);color:var(--lx-mark);margin-top:6px!important;line-height:1.6}
+@media (max-width:640px){.lx-hero h2.lx-hero-title{font-size:30px}.lx-hero-num{font-size:44px}.lx-card{padding:var(--cds-pad-md)}.lx-lnum{align-items:flex-start;text-align:left}}
+@media print{.lx-bar{position:static}}
+</style>
+</head>
+<body>
+<div class="page lx">
+<header id="top">
+  <p class="lx-tag">기업후원 홈페이지 개편(2025.7) 이후 데이터</p>
+  <h1>기업후원 홈페이지 방문자 및 리드 제출 대시보드 <span class="lx-h1-sub">개편 후</span></h1>
+  <p class="lx-lede"><span data-draw="h-range">—</span> 기업후원 4개 페이지 방문자는 <b data-draw="h-vis">—</b>명, 리드 제출은 총 <b data-draw="h-total">—</b>건입니다.</p>
+  <p class="lx-muted" style="margin-top:4px">GA4 → 구글 시트(매일 아침 자동 갱신) → 이 페이지를 열 때마다 최신 데이터를 불러옵니다. 데이터 기준일 <span data-draw="asof">—</span></p>
+  <p id="lx-status" hidden></p>
+</header>
+
+<div class="lx-bar" id="filters">
+  <span class="lx-pick"><span class="lx-pick-l">시작</span>
+    <select class="dash-select" data-draw="sel-y" data-which="start" aria-label="시작 연도"></select>
+    <select class="dash-select" data-draw="sel-m" data-which="start" aria-label="시작 월"></select></span>
+  <span class="lx-pick-sep">~</span>
+  <span class="lx-pick"><span class="lx-pick-l">종료</span>
+    <select class="dash-select" data-draw="sel-y" data-which="end" aria-label="종료 연도"></select>
+    <select class="dash-select" data-draw="sel-m" data-which="end" aria-label="종료 월"></select></span>
+  <span class="lx-divider" aria-hidden="true"></span>
+  <span class="lx-quick" role="group" aria-label="빠른 기간 선택">
+    <button type="button" class="lx-btn" data-q="all">전체</button>
+    <button type="button" class="lx-btn" data-q="ytd">올해</button>
+    <button type="button" class="lx-btn" data-q="6">최근 6개월</button>
+    <button type="button" class="lx-btn" data-q="3">최근 3개월</button>
+  </span>
+  <div class="lx-cmp" id="compare">
+    <span class="lx-pick-l">비교</span>
+    <span class="lx-quick" role="group" aria-label="비교 기간">
+      <button type="button" class="lx-btn" data-cmp="off">비교 안 함</button>
+      <button type="button" class="lx-btn" data-cmp="prev">직전 같은 기간</button>
+      <button type="button" class="lx-btn" data-cmp="yoy">작년 같은 기간</button>
+      <button type="button" class="lx-btn" data-cmp="custom">직접 선택</button>
+    </span>
+    <span class="lx-pick lx-cmp-custom" hidden><span class="lx-pick-l">B 시작</span>
+      <select class="dash-select" data-draw="sel-y" data-which="cstart" aria-label="비교 시작 연도"></select>
+      <select class="dash-select" data-draw="sel-m" data-which="cstart" aria-label="비교 시작 월"></select>
+      <span class="lx-pick-sep">~</span><span class="lx-pick-l">B 종료</span>
+      <select class="dash-select" data-draw="sel-y" data-which="cend" aria-label="비교 종료 연도"></select>
+      <select class="dash-select" data-draw="sel-m" data-which="cend" aria-label="비교 종료 월"></select></span>
+    <span class="lx-cmp-label" data-draw="cmp-label">—</span>
+  </div>
+</div>
+
+<section class="lx-sec" id="s-total">
+  <div class="lx-card lx-hero">
+    <div class="lx-lhead">
+      <div>
+        <h2 class="lx-hero-title">리드 제출 총계</h2>
+        <p class="lx-hero-sub">문의 제출 + 사업제안서 다운로드 + CSR 뉴스레터 신청</p>
+        <p class="lx-desc">선택 기간 합계, <span data-draw="prev-label">—</span> 대비. 문의 제출 완료 2025.7~11월은 기존 성과 시트 값으로 채웠습니다.</p>
+      </div>
+      <div class="lx-lnum"><span class="lx-hero-num" data-draw="mtotal" data-m="total">—</span><span class="lx-k-chg" data-draw="kchg" data-m="total"></span></div>
+    </div>
+    <div class="lx-split">
+      <div class="lx-part"><i style="background:var(--lx-c1)"></i><span>문의 제출 완료</span><b data-draw="mtotal" data-m="1-2">—</b></div>
+      <div class="lx-part"><i style="background:var(--lx-c2)"></i><span>사업제안서 다운로드</span><b data-draw="mtotal" data-m="2-2">—</b></div>
+      <div class="lx-part"><i style="background:var(--lx-c3)"></i><span>CSR 뉴스레터 신청 완료</span><b data-draw="mtotal" data-m="nl">—</b></div>
+    </div>
+    <div class="lx-lchart" data-draw="stack"></div>
+  </div>
+</section>
+
+<section class="lx-sec lx-lead" id="s-leads">
+  <div class="lx-sec-head">
+    <p class="lx-eyebrow">핵심 지표</p>
+    <h2>리드 제출 관련</h2>
+    <p class="lx-muted">선택 기간 합계와 <span data-draw="prev-label">—</span> 대비 증감. 버튼이 생기기 전 달은 '집계 전'으로 비워 둡니다. 막대에 마우스를 올리면 그 달의 홈페이지 변경 사항도 보입니다.</p>
+  </div>
+  <div class="lx-grid wide">
+    <div class="lx-card lx-conv">
+      <h3>방문 대비 문의 제출률 <span class="lx-muted">4개 페이지 방문자 → 문의 제출 완료</span></h3>
+      <p class="lx-big"><span data-draw="conv" data-m="r0">—</span></p>
+      <p class="lx-desc"><span data-draw="conv-note" data-m="r0">—</span> · 문의 제출 완료가 집계된 달 기준</p>
+    </div>
+    <div class="lx-card lx-conv">
+      <h3>방문 대비 문의하기 클릭률 <span class="lx-muted">4개 페이지 방문자 → 문의하기 클릭</span></h3>
+      <p class="lx-big"><span data-draw="conv" data-m="r4">—</span></p>
+      <p class="lx-desc"><span data-draw="conv-note" data-m="r4">—</span> · 문의하기 클릭이 집계된 달 기준</p>
+    </div>
+    <div class="lx-card lx-conv">
+      <h3>문의 전환율 <span class="lx-muted">문의하기 클릭 → 문의 제출 완료</span></h3>
+      <p class="lx-big"><span data-draw="conv" data-m="r1">—</span></p>
+      <p class="lx-desc"><span data-draw="conv-note" data-m="r1">—</span> · 두 항목이 모두 집계된 달 기준</p>
+    </div>
+  </div>
+  <div class="lx-stack">
+    <div class="lx-card"><div class="lx-lhead"><div><h3>기업후원 문의하기 클릭</h3><p class="lx-desc">고정 '기업후원 문의하기' 버튼 · 2026.6 이전은 '후원문의' 링크 클릭</p><p class="lx-note">※ 1차 개편 당시 UX팀, 개발 인력, 기업파트너십팀 인원이 모두 테스트를 진행해 2026년 7월에 테스트 클릭이 몰려 있어(102건), 이 달은 그래프와 합계에서 뺐습니다.</p></div><div class="lx-lnum"><span class="lx-big" data-draw="mtotal" data-m="1-1">—</span><span class="lx-k-chg" data-draw="kchg" data-m="1-1"></span></div></div><div class="lx-lchart" data-draw="mini" data-m="1-1"></div></div>
+    <div class="lx-card"><div class="lx-lhead"><div><h3>문의 제출 완료</h3><p class="lx-desc">내용 입력 후 문의하기까지 완료 · 2025.12.9부터 GA4 기록, 2025.7~11월은 기존 성과 시트 값</p><p class="lx-key"><i class="lx-key-line"></i>문의하기 클릭 (선, 오른쪽 축) <i style="background:var(--lx-c1)"></i>문의 제출 완료 (막대, 왼쪽 축)</p></div><div class="lx-lnum"><span class="lx-big" data-draw="mtotal" data-m="1-2">—</span><span class="lx-k-chg" data-draw="kchg" data-m="1-2"></span></div></div><div class="lx-lchart" data-draw="pair" data-m="1-2" data-pair="1-1"></div></div>
+    <div class="lx-grid wide">
+      <div class="lx-card lx-conv">
+        <h3>방문 대비 사업제안서 다운로드율 <span class="lx-muted">4개 페이지 방문자 → 다운로드 완료</span></h3>
+        <p class="lx-big"><span data-draw="conv" data-m="r3">—</span></p>
+        <p class="lx-desc"><span data-draw="conv-note" data-m="r3">—</span> · 다운로드가 집계된 달(2026.11~) 기준</p>
+      </div>
+      <div class="lx-card lx-conv">
+        <h3>방문 대비 사업제안서 보기 클릭률 <span class="lx-muted">4개 페이지 방문자 → 사업제안서 보기 클릭</span></h3>
+        <p class="lx-big"><span data-draw="conv" data-m="r5">—</span></p>
+        <p class="lx-desc"><span data-draw="conv-note" data-m="r5">—</span> · 사업제안서 보기가 집계된 달(2026.11~) 기준</p>
+      </div>
+      <div class="lx-card lx-conv">
+        <h3>사업제안서 전환율 <span class="lx-muted">사업제안서 보기 → 다운로드</span></h3>
+        <p class="lx-big"><span data-draw="conv" data-m="r2">—</span></p>
+        <p class="lx-desc"><span data-draw="conv-note" data-m="r2">—</span> · 두 항목이 모두 집계된 달 기준</p>
+      </div>
+    </div>
+    <div class="lx-card"><div class="lx-lhead"><div><h3>사업제안서 보기 클릭</h3><p class="lx-desc">기업후원 소개 페이지 · 2026.11.2부터</p></div><div class="lx-lnum"><span class="lx-big" data-draw="mtotal" data-m="2-1">—</span><span class="lx-k-chg" data-draw="kchg" data-m="2-1"></span></div></div><div class="lx-lchart" data-draw="mini" data-m="2-1"></div></div>
+    <div class="lx-card"><div class="lx-lhead"><div><h3>사업제안서 다운로드 완료</h3><p class="lx-desc">정보 입력 후 PDF 다운로드까지 완료 · 2026.11.2부터</p><p class="lx-key"><i class="lx-key-line"></i>사업제안서 보기 클릭 (선, 오른쪽 축) <i style="background:var(--lx-c2)"></i>사업제안서 다운로드 완료 (막대, 왼쪽 축)</p></div><div class="lx-lnum"><span class="lx-big" data-draw="mtotal" data-m="2-2">—</span><span class="lx-k-chg" data-draw="kchg" data-m="2-2"></span></div></div><div class="lx-lchart" data-draw="pair" data-m="2-2" data-pair="2-1"></div></div>
+    <div class="lx-card"><div class="lx-lhead"><div><h3>파트너십 소개서 보기 클릭</h3><p class="lx-desc">기업후원 소개 페이지 소개서(issuu) 링크 · 이전 E-BOOK 보기 포함</p></div><div class="lx-lnum"><span class="lx-big" data-draw="mtotal" data-m="3">—</span><span class="lx-k-chg" data-draw="kchg" data-m="3"></span></div></div><div class="lx-lchart" data-draw="mini" data-m="3"></div></div>
+    <div class="lx-card"><div class="lx-lhead"><div><h3>CSR 뉴스레터 구독하기 클릭</h3><p class="lx-desc">뉴스레터 페이지 구독하기 버튼 · 2026.6.17부터</p><p class="lx-note">※ 1차 개편 당시(2026.6~8) UX팀, 개발 인력, 기업파트너십팀 인원이 모두 테스트를 진행해 이 기간 숫자에 테스트 클릭이 모두 포함돼 있어(43건), 그래프와 합계에서 뺐습니다.</p></div><div class="lx-lnum"><span class="lx-big" data-draw="mtotal" data-m="4">—</span><span class="lx-k-chg" data-draw="kchg" data-m="4"></span></div></div><div class="lx-lchart" data-draw="mini" data-m="4"></div></div>
+    <div class="lx-card"><div class="lx-lhead"><div><h3>CSR 뉴스레터 신청 완료</h3><p class="lx-desc">관리자 페이지 신청자 목록에서 테스트·내부 신청을 뺀 실제 건수 · 2026.6부터</p></div><div class="lx-lnum"><span class="lx-big" data-draw="mtotal" data-m="nl">—</span><span class="lx-k-chg" data-draw="kchg" data-m="nl"></span></div></div><div class="lx-lchart" data-draw="mini" data-m="nl"></div></div>
+  </div>
+</section>
+
+<section class="lx-sec" id="s-visitors">
+  <div class="lx-sec-head lx-row">
+    <div>
+      <h2>페이지별 방문자 (최초 유입 기준, 월별)</h2>
+      <p class="lx-muted">해당 페이지로 처음 들어온 사람 수. 빨간 점선은 뉴스레터 구독 버튼 추가(2026.6)와 사업제안서 다운로드 기능 추가(2026.11) 시점입니다.</p>
+    </div>
+    <div role="group" aria-label="지표" style="display:flex;gap:6px">
+      <button type="button" class="lx-btn" data-vm="activeUsers">방문자 수</button>
+      <button type="button" class="lx-btn" data-vm="sessions">방문 횟수</button>
+    </div>
+  </div>
+  <div class="lx-card">
+    <div class="lx-lhead"><div><h3>4개 페이지 방문자 합계</h3><p class="lx-desc">선택 기간, 일별 방문자를 더한 값 · 막대 색은 페이지별 구성(아래 범례와 같은 색)</p></div><div class="lx-lnum"><span class="lx-big" data-draw="kval" data-m="visitors">—</span><span class="lx-k-chg" data-draw="kchg" data-m="visitors"></span></div></div>
+    <div class="lx-lchart" data-draw="visitors-total"></div>
+    <div class="lx-sub-head"><h3>페이지별 추이</h3><p class="lx-desc">페이지마다 따로 본 월별 선 그래프 · 이름을 누르면 선을 켜고 끌 수 있어요</p></div>
+    <div class="lx-chart" data-draw="visitors-chart"></div>
+    <div class="lx-legend" data-draw="visitors-legend"></div>
+  </div>
+</section>
+
+<section class="lx-sec" id="s-news">
+  <div class="lx-sec-head lx-row">
+    <div>
+      <h2>후원소식 조회수 순위</h2>
+      <p class="lx-muted">선택 기간 조회수 합계, 많은 순. 새 기사는 자동으로 추가됩니다.</p>
+    </div>
+    <label class="lx-muted" style="display:flex;align-items:center;gap:6px">구분
+      <select class="dash-select" id="news-type" aria-label="기사 구분">
+        <option value="">전체</option>
+        <option value="기업후원 소식">기업후원 소식</option>
+        <option value="CSR 뉴스레터">CSR 뉴스레터</option>
+      </select>
+    </label>
+  </div>
+  <div class="lx-card">
+    <p class="lx-muted" data-draw="news-count">—</p>
+    <div class="lx-tablewrap">
+      <table class="lx-table">
+        <thead><tr><th class="n">순위</th><th>제목</th><th>구분</th><th>게시일</th><th class="n">조회수</th><th class="n lx-cmp-only" hidden>비교 기간 조회수</th></tr></thead>
+        <tbody data-draw="news-body"></tbody>
+      </table>
+    </div>
+    <div class="lx-pager" data-draw="news-pager"></div>
+  </div>
+</section>
+
+<section class="lx-sec" id="s-timeline">
+  <div class="lx-sec-head">
+    <h2>진행 경과·이슈·특이점</h2>
+    <p class="lx-muted">홈페이지 변경과 집계 시작 시점. 진하게 표시된 항목이 선택 기간 안에 있습니다.</p>
+  </div>
+  <div class="lx-card">
+    <ul class="lx-tl" data-draw="timeline"></ul>
+  </div>
+</section>
+
+<details id="defs">
+  <summary>지표 정의와 집계 규칙</summary>
+  <ul>
+    <li>모든 수치는 월드비전 홈페이지 GA4에서 www.worldvision.or.kr만 집계합니다. 개발·테스트 서버는 제외합니다.</li>
+    <li>방문자: 4개 페이지(기업후원 소개, 함께하는 기업, 기업후원 소식, 뉴스레터)를 처음 들어온 페이지로 방문한 활성 사용자입니다. 일별 값을 월별로 더해서, 한 달에 여러 날 온 사람은 여러 번 셉니다. 방문 횟수는 세션 수입니다.</li>
+    <li>기업후원 문의하기 클릭: 고정 '기업후원 문의하기' 버튼 클릭. 2026.6 이전은 각 페이지의 '후원문의' 링크 클릭으로 셉니다. 1차 개편 테스트 클릭이 몰린 2026년 7월(102건)은 그래프·합계·비율 계산에서 뺍니다.</li>
+    <li>문의 제출 완료: 문의 양식 제출 성공. GA4 기록은 2025.12.9부터이고, 2025.7~11월은 기존 성과 시트의 후원 문의 건수로 채웠습니다(7월 6, 8월 5, 9월 3, 10월 5, 11월 0건).</li>
+    <li>사업제안서 보기 클릭: '사업제안서 보기' 버튼 클릭.</li>
+    <li>사업제안서 다운로드 완료: 정보 입력 후 통합사업제안서 PDF가 실제로 내려받아진 수.</li>
+    <li>파트너십 소개서 보기 클릭: 기업후원 소개 페이지에서 소개서(issuu) 링크 클릭. 이전 'E-BOOK 보기' 버튼을 포함합니다.</li>
+    <li>CSR 뉴스레터 구독하기 클릭: 뉴스레터 페이지의 구독하기 버튼 클릭. 1차 개편 당시(2026.6~8) 테스트 클릭(43건)은 그래프·합계에서 뺍니다.</li>
+    <li>CSR 뉴스레터 신청 완료: 관리자 페이지 신청자 목록에서 테스트·내부 신청을 뺀 건수입니다. 페이지 하단(푸터)의 다른 뉴스레터 신청은 제외합니다.</li>
+    <li>후원소식 조회수: 기사 상세 페이지 조회수(월별)를 기간만큼 더한 값. 사이트에서 내려간 기사는 '게시 종료'로 표시합니다.</li>
+    <li>리드 제출 총계: 문의 제출 완료 + 사업제안서 다운로드 완료 + CSR 뉴스레터 신청 완료. 모두 완료된 건만 셉니다.</li>
+    <li>방문 대비 비율: 각 항목 ÷ 4개 페이지 방문자 합계(최초 유입, 일별 합산). 해당 항목이 집계된 달만으로 계산합니다.</li>
+    <li>전환율: 선택 기간 중 두 항목이 모두 집계된 달만으로 계산합니다.</li>
+    <li>기간 비교: '직전 같은 기간'은 선택 기간 바로 앞 같은 개월 수, '작년 같은 기간'은 12개월 전 같은 달, '직접 선택'은 고른 기간입니다. 비율 카드의 비교 값 차이는 %p입니다.</li>
+    <li>업데이트: 이 페이지는 열 때마다 구글 시트(매일 아침 GA4에서 자동 갱신)의 최신 데이터를 불러옵니다.</li>
+  </ul>
+</details>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="runtime.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
