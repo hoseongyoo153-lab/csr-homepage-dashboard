@@ -99,7 +99,7 @@ dash.calc('leads', {
     for (const r of nlManual) nl[r.month] = Number(r.count) || 0;
     for (const m of months) cell[m + '|nl'] = m < '2026-06' ? null : (nl[m] || 0);
     // 1차 개편 테스트 기간 제외
-    const EXCLUDE = { '1-1': ['2026-07'] };
+    const EXCLUDE = {};
     for (const [item, ms] of Object.entries(EXCLUDE)) for (const m of ms) if (m + '|' + item in cell) cell[m + '|' + item] = null;
     const out = [];
     for (const item of ['1-1', '1-2', '2-1', '2-2', '3', '4', 'nl']) for (const m of months) out.push({ month: m, item, count: cell[m + '|' + item] });
@@ -349,7 +349,7 @@ dash.draw('conv-note', (el) => {
 const LX_NAME = { '1-1': '문의하기 클릭', '1-2': '문의 제출 완료', '2-1': '사업제안서 보기 클릭', '2-2': '사업제안서 다운로드 완료', '3': '파트너십 소개서 보기 클릭', '4': 'CSR 뉴스레터 구독하기 클릭', nl: 'CSR 뉴스레터 신청 완료' };
 const LX_COLOR = { '1-2': 'var(--lx-c1)', '2-2': 'var(--lx-c2)', '3': 'var(--lx-green)', nl: 'var(--lx-c3)' };
 const LX_B_OPACITY = 0.35;
-const LX_EXCLUDED = { '1-1': ['2026-07'] };
+const LX_EXCLUDED = {};
 // 기능이 생긴 달부터만 그림: 사업제안서 2026.11, CSR 뉴스레터 2026.6
 const LX_FROM = { '2-1': '2026-11', '2-2': '2026-11', '4': '2026-06', nl: '2026-06' };
 function lxFrom(item) {
